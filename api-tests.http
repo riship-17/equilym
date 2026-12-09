@@ -1,0 +1,330 @@
+# =====================================================================
+# OPD Desk - API tests (backend at http://localhost:8080)
+#
+# HOW TO RUN
+#   VS Code : install the "REST Client" extension (humao.rest-client),
+#             click "Send Request" above any request.
+#   IntelliJ: open this file; use the green run gutter icon (HTTP Client).
+#             (IntelliJ may need @baseUrl replaced by an http-client.env.json.)
+#
+# BEFORE YOU START
+#   - Dates: 2026-12-09 is "today", 2027-01-05 is a future date inside the
+#     30-day window, 2026-01-05 is in the past. ADJUST ALL DATES to the
+#     current day when you run this (today's slots must be later than now;
+#     the 30-day check uses 2027-02-15 as "too far ahead").
+#   - Ids (patientId, doctorId, appointmentId) must match your data.
+#     Seeded doctors: 1 = Dr. Ananya Rao, 2 = Dr. Vikram Mehta,
+#                     3 = Dr. Sara Thomas, 4 = Dr. Imran Khan.
+#     Seeded patients: ids 1-3.
+#   - The appointment ids below assume a fresh database where the first
+#     booking gets id 1, the second id 2, the third id 3.
+#   - Run top to bottom: later requests depend on earlier ones.
+#   - OPD hours 08:00-21:45 (last slot), 15-minute slots.
+# =====================================================================
+
+@baseUrl = http://localhost:8080/api
+
+
+# =====================================================================
+# PATIENTS
+# =====================================================================
+
+### Register a valid patient -> 201 Created
+POST {{baseUrl}}/patients
+Content-Type: application/json
+
+{
+  "name": "Rahul Sharma",
+  "gender": "MALE",
+  "age": 34,
+  "phone": "9876543210"
+}
+
+### List all patients -> 200 OK
+GET {{baseUrl}}/patients
+
+### Search patients by name or phone -> 200 OK
+GET {{baseUrl}}/patients?search=Rahul
+
+### Get patient by id -> 200 OK
+GET {{baseUrl}}/patients/1
+
+
+# =====================================================================
+# DOCTORS
+# =====================================================================
+
+### List all doctors -> 200 OK
+GET {{baseUrl}}/doctors
+
+### Add a doctor -> 201 Created
+POST {{baseUrl}}/doctors
+Content-Type: application/json
+
+{
+  "name": "Dr. Meera Iyer",
+  "specialization": "Dermatology"
+}
+
+
+# =====================================================================
+# APPOINTMENTS
+# =====================================================================
+
+### Book appointment (patient 1, Dr. Ananya Rao, today 20:00) -> 201 Created, status BOOKED (id 1)
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "patientId": 1,
+  "doctorId": 1,
+  "appointmentDate": "2026-12-09",
+  "appointmentTime": "20:00"
+}
+
+### Book appointment (patient 2, Dr. Vikram Mehta, today 20:15) -> 201 Created (id 2)
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "patientId": 2,
+  "doctorId": 2,
+  "appointmentDate": "2026-12-09",
+  "appointmentTime": "20:15"
+}
+
+### Book appointment (patient 3, Dr. Sara Thomas, future date 10:30) -> 201 Created (id 3)
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "patientId": 3,
+  "doctorId": 3,
+  "appointmentDate": "2027-01-05",
+  "appointmentTime": "10:30"
+}
+
+### List today's appointments -> 200 OK
+GET {{baseUrl}}/appointments/today
+
+### List appointments for a given date -> 200 OK
+GET {{baseUrl}}/appointments?date=2026-12-09
+
+### Get appointment by id -> 200 OK
+GET {{baseUrl}}/appointments/1
+
+### Start appointment 1 (BOOKED -> IN_PROGRESS) -> 200 OK
+PATCH {{baseUrl}}/appointments/1/start
+
+### Cancel appointment 3 (BOOKED -> CANCELLED) -> 200 OK
+PATCH {{baseUrl}}/appointments/3/cancel
+
+
+# =====================================================================
+# CONSULTATIONS
+# =====================================================================
+
+### Complete consultation for appointment 1 -> 201 Created, appointment becomes COMPLETED
+POST {{baseUrl}}/consultations
+Content-Type: application/json
+
+{
+  "appointmentId": 1,
+  "temperature": 37.2,
+  "pulse": 78,
+  "bloodPressure": "120/80",
+  "notes": "Mild seasonal fever, prescribed rest and fluids."
+}
+
+### Consultation history for patient 1 -> 200 OK, contains the consultation above
+GET {{baseUrl}}/consultations/patient/1
+
+
+# =====================================================================
+# VALIDATION FAILURES (400 Bad Request)
+# =====================================================================
+
+### Invalid phone "12345" -> 400, fieldErrors.phone = "Phone must be a valid 10-digit Indian mobile number"
+POST {{baseUrl}}/patients
+Content-Type: application/json
+
+{
+  "name": "Asha Verma",
+  "gender": "FEMALE",
+  "age": 28,
+  "phone": "12345"
+}
+
+### Blank name -> 400, fieldErrors.name = "Name is required" (plus size/pattern messages)
+POST {{baseUrl}}/patients
+Content-Type: application/json
+
+{
+  "name": "",
+  "gender": "FEMALE",
+  "age": 28,
+  "phone": "9876543211"
+}
+
+### Missing name -> 400, fieldErrors.name = "Name is required"
+POST {{baseUrl}}/patients
+Content-Type: application/json
+
+{
+  "gender": "FEMALE",
+  "age": 28,
+  "phone": "9876543211"
+}
+
+### Bad gender enum "UNKNOWN" -> 400, "Malformed request: check gender, date (yyyy-MM-dd) and time (HH:mm) formats"
+POST {{baseUrl}}/patients
+Content-Type: application/json
+
+{
+  "name": "Asha Verma",
+  "gender": "UNKNOWN",
+  "age": 28,
+  "phone": "9876543211"
+}
+
+### Consultation with temperature 50 -> 400, fieldErrors.temperature = "Temperature must be at most 43.0 C"
+POST {{baseUrl}}/consultations
+Content-Type: application/json
+
+{
+  "appointmentId": 2,
+  "temperature": 50,
+  "pulse": 80,
+  "bloodPressure": "120/80",
+  "notes": "Valid notes here."
+}
+
+### Consultation with notes shorter than 5 chars -> 400, fieldErrors.notes = "Notes must be between 5 and 1000 characters"
+POST {{baseUrl}}/consultations
+Content-Type: application/json
+
+{
+  "appointmentId": 2,
+  "temperature": 37.0,
+  "pulse": 80,
+  "bloodPressure": "120/80",
+  "notes": "ok"
+}
+
+### Consultation with bad bloodPressure "abc" -> 400, fieldErrors.bloodPressure = "Blood pressure must look like 120/80"
+POST {{baseUrl}}/consultations
+Content-Type: application/json
+
+{
+  "appointmentId": 2,
+  "temperature": 37.0,
+  "pulse": 80,
+  "bloodPressure": "abc",
+  "notes": "Valid notes here."
+}
+
+### Booking in the past -> 400, "Appointment date and time cannot be in the past"
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "patientId": 1,
+  "doctorId": 1,
+  "appointmentDate": "2026-01-05",
+  "appointmentTime": "10:00"
+}
+
+### Time not on a 15-minute slot (10:37) -> 400, "Appointment time must start on a 15-minute slot"
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "patientId": 1,
+  "doctorId": 1,
+  "appointmentDate": "2027-01-05",
+  "appointmentTime": "10:37"
+}
+
+### Time outside OPD hours (07:00) -> 400, "Appointment time must be between 08:00 and 21:45"
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "patientId": 1,
+  "doctorId": 1,
+  "appointmentDate": "2027-01-05",
+  "appointmentTime": "07:00"
+}
+
+### Date more than 30 days ahead -> 400, "Appointments can be booked at most 30 days ahead"
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "patientId": 1,
+  "doctorId": 1,
+  "appointmentDate": "2027-02-15",
+  "appointmentTime": "10:00"
+}
+
+
+# =====================================================================
+# BUSINESS-RULE FAILURES (404 / 409)
+# =====================================================================
+
+### Same doctor, same date + slot (Dr. Ananya Rao 2026-12-09 20:00) -> 409 Conflict
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "patientId": 3,
+  "doctorId": 1,
+  "appointmentDate": "2026-12-09",
+  "appointmentTime": "20:00"
+}
+
+### Same patient, same date + slot (patient 1 with another doctor) -> 409 Conflict
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "patientId": 1,
+  "doctorId": 4,
+  "appointmentDate": "2026-12-09",
+  "appointmentTime": "20:00"
+}
+
+### Unknown patient id -> 404, "Patient 999 not found"
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "patientId": 999,
+  "doctorId": 1,
+  "appointmentDate": "2027-01-05",
+  "appointmentTime": "11:00"
+}
+
+### Unknown appointment id -> 404, "Appointment 999 not found"
+GET {{baseUrl}}/appointments/999
+
+### Start an appointment that is not BOOKED (id 1 is COMPLETED) -> 409, "Only a BOOKED appointment can be started (current status: COMPLETED)"
+PATCH {{baseUrl}}/appointments/1/start
+
+### Cancel a COMPLETED appointment (id 1) -> 409, "Only a BOOKED or IN_PROGRESS appointment can be cancelled (current status: COMPLETED)"
+PATCH {{baseUrl}}/appointments/1/cancel
+
+### Second consultation for the same appointment (id 1) -> 409, "Consultation already completed"
+POST {{baseUrl}}/consultations
+Content-Type: application/json
+
+{
+  "appointmentId": 1,
+  "temperature": 37.0,
+  "pulse": 80,
+  "bloodPressure": "120/80",
+  "notes": "Trying to submit a second summary."
+}
+
+### Consultation history for a missing patient -> 404, "Patient 999 not found"
+GET {{baseUrl}}/consultations/patient/999

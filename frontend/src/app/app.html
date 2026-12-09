@@ -1,0 +1,32 @@
+@if (isLogin()) {
+  <router-outlet />
+} @else {
+  <div class="shell">
+    <nav class="sidebar">
+      <div class="brand">OPD Desk</div>
+      <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/patients" routerLinkActive="active">Patients</a>
+      <a routerLink="/appointments" routerLinkActive="active">Appointments</a>
+      <a routerLink="/consultation" routerLinkActive="active">Consultation</a>
+      <a routerLink="/reports" routerLinkActive="active">Reports</a>
+
+      @if (user(); as u) {
+        <div class="side-foot">
+          <div class="who">{{ u.displayName }}</div>
+          <div class="role">{{ u.role }}</div>
+          <button type="button" class="secondary" (click)="logout()">Sign out</button>
+        </div>
+      }
+    </nav>
+
+    <main class="main">
+      <header class="page-header">
+        <h1>Outpatient Department</h1>
+        <span class="today">{{ today }}</span>
+      </header>
+      <router-outlet />
+    </main>
+  </div>
+}
+
+<app-toast />

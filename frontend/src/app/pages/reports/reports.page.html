@@ -1,0 +1,101 @@
+<section class="card">
+  <div class="report-head">
+    <div>
+      <p class="section-eyebrow">Sample report</p>
+      <h2>Daily OPD summary</h2>
+    </div>
+    <div class="field" style="max-width:200px">
+      <label for="reportDate">Date</label>
+      <input id="reportDate" type="date" [formControl]="dateControl">
+    </div>
+  </div>
+
+  @if (loadingDaily()) {
+    <p class="empty">Loading…</p>
+  } @else if (daily(); as r) {
+    <div class="tile-grid">
+      <div class="stat"><div class="value mono">{{ r.totalAppointments }}</div><div class="label">Appointments</div></div>
+      <div class="stat"><div class="value mono">{{ r.completed }}</div><div class="label">Completed</div></div>
+      <div class="stat"><div class="value mono">{{ r.inProgress }}</div><div class="label">In progress</div></div>
+      <div class="stat"><div class="value mono">{{ r.booked }}</div><div class="label">Booked</div></div>
+      <div class="stat"><div class="value mono">{{ r.cancelled }}</div><div class="label">Cancelled</div></div>
+      <div class="stat"><div class="value mono">{{ r.consultations }}</div><div class="label">Consultations</div></div>
+    </div>
+
+    <p class="section-eyebrow" style="margin-top:24px">By doctor</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Doctor</th><th>Specialization</th><th>Total</th><th>Completed</th><th>Cancelled</th></tr>
+        </thead>
+        <tbody>
+          @if (r.byDoctor.length === 0) {
+            <tr><td colspan="5" class="empty">No appointments on this date</td></tr>
+          } @else {
+            @for (row of r.byDoctor; track row.doctorId) {
+              <tr>
+                <td>{{ row.doctorName }}</td>
+                <td>{{ row.specialization }}</td>
+                <td class="mono">{{ row.total }}</td>
+                <td class="mono">{{ row.completed }}</td>
+                <td class="mono">{{ row.cancelled }}</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<section class="card">
+  <div class="report-head">
+    <div>
+      <p class="section-eyebrow">Sample report</p>
+      <h2>Doctor workload</h2>
+    </div>
+    <div class="btn-row">
+      <div class="field" style="max-width:170px">
+        <label for="fromDate">From</label>
+        <input id="fromDate" type="date" [formControl]="fromControl">
+      </div>
+      <div class="field" style="max-width:170px">
+        <label for="toDate">To</label>
+        <input id="toDate" type="date" [formControl]="toControl">
+      </div>
+    </div>
+  </div>
+
+  @if (loadingWorkload()) {
+    <p class="empty">Loading…</p>
+  } @else if (workload(); as w) {
+    <div class="btn-row" style="margin-bottom:16px">
+      <span class="chip mono">{{ w.from }} → {{ w.to }}</span>
+      <span class="chip">{{ w.totalAppointments }} appointments</span>
+      <span class="chip">{{ w.totalConsultations }} consultations</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Doctor</th><th>Specialization</th><th>Total</th><th>Completed</th><th>Cancelled</th></tr>
+        </thead>
+        <tbody>
+          @if (w.rows.length === 0) {
+            <tr><td colspan="5" class="empty">No appointments in this range</td></tr>
+          } @else {
+            @for (row of w.rows; track row.doctorId) {
+              <tr>
+                <td>{{ row.doctorName }}</td>
+                <td>{{ row.specialization }}</td>
+                <td class="mono">{{ row.total }}</td>
+                <td class="mono">{{ row.completed }}</td>
+                <td class="mono">{{ row.cancelled }}</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

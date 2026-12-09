@@ -1,0 +1,78 @@
+@if (patient(); as p) {
+  <section class="record-head">
+    <div class="record-id">
+      <div class="avatar">{{ p.name.charAt(0) }}</div>
+      <div>
+        <p class="section-eyebrow">Patient record</p>
+        <h2>{{ p.name }}</h2>
+        <div class="meta-row">
+          <span class="chip mono">{{ mrn() }}</span>
+          <span class="chip">{{ p.age }} yrs</span>
+          <span class="chip">{{ p.gender }}</span>
+          <span class="chip mono">{{ p.phone }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <a [routerLink]="['/appointments']" [queryParams]="{ patientId: p.id }">
+        <button type="button">Book appointment</button>
+      </a>
+      <a routerLink="/patients"><button type="button" class="secondary">All patients</button></a>
+    </div>
+  </section>
+
+  <div class="tile-grid">
+    <div class="stat">
+      <div class="value mono">{{ latest()?.temperature ?? '—' }}<small>&deg;C</small></div>
+      <div class="label">Temperature</div>
+    </div>
+    <div class="stat">
+      <div class="value mono">{{ latest()?.pulse ?? '—' }}<small>bpm</small></div>
+      <div class="label">Pulse</div>
+    </div>
+    <div class="stat">
+      <div class="value mono">{{ latest()?.bloodPressure || '—' }}</div>
+      <div class="label">Blood pressure</div>
+    </div>
+    <div class="stat">
+      <div class="value mono">{{ visits().length }}</div>
+      <div class="label">Completed visits</div>
+    </div>
+    <div class="stat">
+      <div class="value mono">{{ lastSeen() || '—' }}</div>
+      <div class="label">Last seen</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>Visit history</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Time</th><th>Doctor</th><th>Temp &deg;C</th><th>Pulse</th><th>BP</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr><td colspan="7" class="empty">Loading…</td></tr>
+          } @else if (visits().length === 0) {
+            <tr><td colspan="7" class="empty">No completed visits yet</td></tr>
+          } @else {
+            @for (v of visits(); track v.id) {
+              <tr>
+                <td class="mono">{{ v.appointmentDate }}</td>
+                <td class="mono">{{ v.appointmentTime }}</td>
+                <td>{{ v.doctorName }}</td>
+                <td class="mono">{{ v.temperature }}</td>
+                <td class="mono">{{ v.pulse }}</td>
+                <td class="mono">{{ v.bloodPressure || '—' }}</td>
+                <td class="history-notes">{{ v.notes }}</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else if (!loading()) {
+  <section class="card"><p class="empty">Patient not found.</p></section>
+}

@@ -1,0 +1,86 @@
+<section class="card">
+  <h2>Register patient</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-grid">
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" type="text" formControlName="name" [class.invalid]="showError('name')">
+        @if (showError('name')) { <span class="field-error">{{ showError('name') }}</span> }
+      </div>
+
+      <div class="field">
+        <label for="gender">Gender</label>
+        <select id="gender" formControlName="gender" [class.invalid]="showError('gender')">
+          <option value="">Select</option>
+          <option value="MALE">Male</option>
+          <option value="FEMALE">Female</option>
+          <option value="OTHER">Other</option>
+        </select>
+        @if (showError('gender')) { <span class="field-error">{{ showError('gender') }}</span> }
+      </div>
+
+      <div class="field">
+        <label for="age">Age</label>
+        <input id="age" type="number" min="0" max="120" formControlName="age" [class.invalid]="showError('age')">
+        @if (showError('age')) { <span class="field-error">{{ showError('age') }}</span> }
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input id="phone" type="tel" maxlength="10" formControlName="phone" [class.invalid]="showError('phone')">
+        @if (showError('phone')) { <span class="field-error">{{ showError('phone') }}</span> }
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" [disabled]="form.invalid || saving()">
+        {{ saving() ? 'Saving…' : 'Register patient' }}
+      </button>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Patients</h2>
+
+  <div class="field" style="max-width: 320px">
+    <label for="search">Search by name or phone</label>
+    <input id="search" type="search" [formControl]="searchControl" placeholder="e.g. Meera or 98765">
+  </div>
+
+  <div class="table-wrap" style="margin-top: 16px">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Name</th><th>Gender</th><th>Age</th><th>Phone</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td colspan="6" class="empty">Loading…</td></tr>
+        } @else if (isEmpty()) {
+          <tr><td colspan="6" class="empty">No patients found</td></tr>
+        } @else {
+          @for (patient of patients(); track patient.id) {
+            <tr>
+              <td>{{ patient.id }}</td>
+              <td>{{ patient.name }}</td>
+              <td>{{ patient.gender }}</td>
+              <td>{{ patient.age }}</td>
+              <td>{{ patient.phone }}</td>
+              <td class="row-actions">
+                <a class="button-link" [routerLink]="['/appointments']" [queryParams]="{ patientId: patient.id }">
+                  <button type="button" class="secondary">Book</button>
+                </a>
+                <a class="button-link" [routerLink]="['/patients', patient.id]">
+                  <button type="button" class="secondary">Record</button>
+                </a>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

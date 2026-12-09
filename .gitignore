@@ -1,0 +1,27 @@
+# ---- Node / Angular ----
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-error.log*
+
+# ---- Java / Maven ----
+target/
+*.class
+*.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+
+# ---- Editors / OS ----
+.DS_Store
+.vscode/
+.idea/
+*.iml
+
+# ---- Local env ----
+.env
+.env.local
+*.log
+
+# ---- scratch ----
+*.tmp
+.cache/

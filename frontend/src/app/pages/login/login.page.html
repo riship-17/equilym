@@ -1,0 +1,37 @@
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="brand-mark">OPD Desk<small>OUTPATIENT DEPARTMENT</small></div>
+    <p class="muted" style="margin-bottom:20px">Sign in to manage patients, appointments and consultations.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" type="text" autocomplete="username" formControlName="username">
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" formControlName="password">
+      </div>
+
+      @if (error()) {
+        <p class="field-error" style="margin-top:14px">{{ error() }}</p>
+      }
+
+      <div class="actions">
+        <button type="submit" [disabled]="form.invalid || busy()" style="width:100%">
+          {{ busy() ? 'Signing in…' : 'Sign in' }}
+        </button>
+      </div>
+    </form>
+
+    <p class="section-eyebrow" style="margin-top:26px">Demo accounts</p>
+    <div class="btn-row">
+      <button type="button" class="secondary" (click)="fill('admin','admin123')">admin</button>
+      <button type="button" class="secondary" (click)="fill('reception','reception123')">reception</button>
+      <button type="button" class="secondary" (click)="fill('doctor','doctor123')">doctor</button>
+    </div>
+    <p class="muted" style="margin-top:16px;font-size:13px">
+      Demo sign-in only. It gates the screens, not the data — no endpoint is protected and no roles are enforced.
+    </p>
+  </div>
+</div>

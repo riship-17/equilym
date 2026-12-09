@@ -1,0 +1,66 @@
+<section class="hero-band">
+  <p class="section-eyebrow">Today at a glance</p>
+  <h2>{{ user()?.displayName || 'Welcome back' }}.</h2>
+  <p class="muted">Everything booked, in progress and finished today, in one place.</p>
+</section>
+
+<div class="tile-grid">
+  <div class="stat">
+    <div class="value mono">{{ summary()?.todayAppointments ?? '—' }}</div>
+    <div class="label">Appointments today</div>
+  </div>
+  <div class="stat">
+    <div class="value mono">{{ summary()?.completedToday ?? '—' }}</div>
+    <div class="label">Completed today</div>
+  </div>
+  <div class="stat">
+    <div class="value mono">{{ summary()?.inProgressToday ?? '—' }}</div>
+    <div class="label">In progress</div>
+  </div>
+  <div class="stat">
+    <div class="value mono">{{ summary()?.bookedToday ?? '—' }}</div>
+    <div class="label">Still booked</div>
+  </div>
+  <div class="stat">
+    <div class="value mono">{{ summary()?.totalPatients ?? '—' }}</div>
+    <div class="label">Patients registered</div>
+  </div>
+  <div class="stat">
+    <div class="value mono">{{ summary()?.totalDoctors ?? '—' }}</div>
+    <div class="label">Doctors on staff</div>
+  </div>
+</div>
+
+<section class="card" style="margin-top:24px">
+  <div class="report-head">
+    <h2>Next up today</h2>
+    <div class="btn-row">
+      <a routerLink="/appointments"><button type="button" class="secondary">All appointments</button></a>
+      <a routerLink="/reports"><button type="button" class="secondary">Reports</button></a>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td colspan="4" class="empty">Loading…</td></tr>
+        } @else if (nextUp.length === 0) {
+          <tr><td colspan="4" class="empty">Nothing left in the queue today</td></tr>
+        } @else {
+          @for (a of nextUp; track a.id) {
+            <tr>
+              <td class="mono">{{ a.appointmentTime }}</td>
+              <td>{{ a.patientName }}</td>
+              <td>{{ a.doctorName }} — {{ a.specialization }}</td>
+              <td><app-status-badge [status]="a.status" /></td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
